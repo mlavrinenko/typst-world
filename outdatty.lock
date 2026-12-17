@@ -10,7 +10,11 @@ groups:
   dev-docs:
     source:
       Justfile: 0042cf0df98b110a972f701054abe83f909bdaaf9e255e980711601e17478f5a
-      flake.nix: a7796d1b64ab0e985d84ed7b32a28f69256a7988ebc6ce2d46924a81cc18ccc6
+      flake.lock: 71ba66ac6e103909a00a28d7564068b2ca5ffedec96d0c26a9097f9f55fa4bd6
+      flake.nix: 3a08c02cc22f382d1d3e5cce478a5a4b6a89c9bbfedfa1096332f5ce66499e7e
+      nix/dev/flake.lock: 7c5465e10c63ed6738b5dc70cd59a5ddaf93db82f41b7657b2084c413b6c4eef
+      nix/dev/flake.nix: 96e00b94ac3e367407c3e831d328375b8eab48db871538cab09ae999b7060733
+      nix/dev/shell.nix: 9a4cf670172690052c3a3bf866cfad42f300851eb7e8407e34f603ec69c5d7f9
     dependents:
       AGENTS.md: c28cdb97f557b3300a0511fbe053c529174aee96f9a9006d7174cec72abb86d6
       CONTRIBUTING.md: 38f71707fad485e51365c17248ffde36ea1f2b3e10f8dcddcc2faf5cbc82f00d
