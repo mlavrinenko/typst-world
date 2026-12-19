@@ -23,6 +23,12 @@
 //! where each `#link` landed as a `HitTarget` — pointer routing straight out of
 //! Typst's own layout.
 //!
+//! `datetime.today` uses one instant per world, sampled at the first read,
+//! and honors Typst's timezone offsets. A host reusing the world calls
+//! [`World::reset_time`] between evaluations. [`World::with_fixed_timestamp`]
+//! supplies a reproducible instant; [`World::today_was_read`] lets a host
+//! skip storing a time-dependent result in a persistent cache.
+//!
 //! A batch consumer evaluating many short-lived worlds shares work across them:
 //! every world with no custom `inputs`/`globals` shares one process-wide default
 //! eval library, and [`SourceSnapshot`] lets several worlds share one parsed-source

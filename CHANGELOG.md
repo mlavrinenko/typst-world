@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.9] - 2026-12-19
+
+### Added
+
+- `World::with_fixed_timestamp` accepts a Unix timestamp in seconds for
+  reproducible evaluations. `World::today_was_read` detects date reads,
+  including comemo validation, for hosts that bypass their persistent cache.
+- `World::reset_time` starts a new clock snapshot and clears date-read tracking
+  before reusing a world; fixed timestamps are preserved.
+
+### Fixed
+
+- `datetime.today` honors timezone offsets and uses the same instant throughout
+  evaluation, matching Typst's CLI via `typst-kit`.
+
 ## [0.5.8] - 2026-10-29
 
 ### Added

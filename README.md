@@ -39,6 +39,11 @@ so Windows' `tasks\a.typ` is `/tasks/a.typ`, as `World::new` names its main.
 `World::with_main_source(main, root, source)` evaluates source you generated as
 the file `main` under `root`, importing the rest from disk.
 
+`datetime.today` honors offsets and samples one instant per world.
+`with_fixed_timestamp(seconds)` supplies a fixed instant. Check
+`today_was_read()` after evaluation to skip caching a clock-dependent result;
+call `reset_time()` before evaluating again with the same world.
+
 `HVal` is a harvested value with no Typst types in it. `to_typst()` writes one
 back as Typst syntax that evaluates to the same value, and the `serde` feature
 serializes it, a date as its `YYYY-MM-DD` text:
@@ -181,17 +186,9 @@ page = next;
 
 ## Development
 
-Prerequisites: [Nix](https://nixos.org/) with flakes enabled.
-
-```bash
-direnv allow         # or: nix develop
-
-just check           # fmt + clippy + tests + file-size + drift check
-just build
-just test
-just cover           # code coverage (70% minimum)
-just fmt             # format code
-```
+With [Nix](https://nixos.org/) flakes enabled, enter `nix develop` (or use
+`direnv allow`) and run `just check` for fmt, clippy, tests, size and drift.
+Use `just cover` to verify the 70% coverage minimum.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for coding conventions.
 

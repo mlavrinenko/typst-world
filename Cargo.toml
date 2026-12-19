@@ -3,15 +3,15 @@ members = [] # Add sub-crate paths here as the project grows
 
 [package]
 name = "typst-world"
-version = "0.5.8"
+version = "0.5.9"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.92"
 description = "Configurable eval-only typst::World over a file-provider trait, plus a Typst-free value tree — a substrate for tools that use Typst as a data medium"
 license = "MIT"
 repository = "https://github.com/mlavrinenko/typst-world"
 keywords = ["typst", "world", "eval", "provider"]
 categories = ["development-tools"]
-include = ["/src/", "/LICENSE*", "/README.md", "/CHANGELOG.md"]
+include = ["/src/", "/tests/", "/LICENSE*", "/README.md", "/CHANGELOG.md"]
 
 [lib]
 name = "typst_world"
@@ -24,7 +24,7 @@ typst-library = "0.15"
 # `plain_text_separated`); already in the tree transitively via `typst`, so
 # naming it directly adds no crate to the build.
 ecow = "0.2"
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+typst-kit = { version = "0.15.1", default-features = false, features = ["datetime"] }
 dirs = "5"
 thiserror = "2"
 comemo = { version = "0.5", optional = true }
@@ -45,7 +45,7 @@ serde = ["dep:serde"]
 tempfile = "3"
 # Evaluate a file in the diagnostic tests, the way a harvesting caller does.
 # Both are already in the tree under `typst`.
-comemo = "0.5"
+comemo = { version = "0.5", features = ["testing"] }
 typst-eval = "0.15"
 # Round-trip `HVal` through JSON in the `serde` tests; already in the tree
 # under `typst`.

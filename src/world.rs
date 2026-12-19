@@ -3,15 +3,16 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
-use chrono::Datelike;
 use typst::diag::{FileError, FileResult};
 use typst::foundations::{Bytes, Datetime, Dict, Duration, Scope, Str, Value};
 use typst::syntax::{FileId, Source};
 use typst::text::{Font, FontBook};
 use typst::utils::LazyHash;
 use typst::{Library, LibraryExt};
+use typst_kit::datetime::Time;
 
 use crate::WorldError;
 use crate::fonts::FontSet;
@@ -50,6 +51,8 @@ pub struct World {
     /// set. See [`Self::with_shared_sources_except_main`].
     main_private: bool,
     dependencies: Mutex<HashSet<FileId>>,
+    time: Time,
+    today_was_read: AtomicBool,
     /// Package name → in-repo lib directory, for in-tree package development.
     overrides: HashMap<String, PathBuf>,
     /// File id → in-memory source text, consulted before the provider. Lets a
@@ -80,6 +83,8 @@ impl World {
             shared_sources: None,
             main_private: false,
             dependencies: Mutex::new(HashSet::new()),
+            time: Time::system(),
+            today_was_read: AtomicBool::new(false),
             overrides: HashMap::new(),
             source_overrides: HashMap::new(),
             inputs: Dict::new(),
@@ -300,6 +305,33 @@ impl World {
         self.library = Arc::new(LazyHash::new(library));
     }
 
+    /// Use a fixed Unix timestamp (in seconds) instead of the system clock.
+    /// Without an explicit offset, fixed time uses UTC, not the local zone.
+    ///
+    /// # Errors
+    /// Returns an error if `timestamp` is out of range.
+    pub fn with_fixed_timestamp(mut self, timestamp: i64) -> Result<Self, WorldError> {
+        self.time = Time::fixed_timestamp(timestamp)
+            .map_err(|err| WorldError::World(format!("invalid fixed timestamp: {err}")))?;
+        Ok(self)
+    }
+
+    /// Whether Typst asked this world for today's date, including during
+    /// comemo validation. Check after evaluation to decide whether to skip
+    /// storing the result in a disk cache that does not track the clock.
+    #[must_use]
+    pub fn today_was_read(&self) -> bool {
+        self.today_was_read.load(Ordering::Relaxed)
+    }
+
+    /// Before reusing a world for a new evaluation, clear the date-read flag
+    /// and let the next date read sample the system clock again. A fixed
+    /// timestamp stays fixed, and the world keeps its file caches.
+    pub fn reset_time(&mut self) {
+        self.time.reset();
+        *self.today_was_read.get_mut() = false;
+    }
+
     /// The project root all virtual paths resolve against.
     #[must_use]
     pub fn root(&self) -> &Path {
@@ -417,13 +449,9 @@ impl typst::World for World {
         self.fonts.font(index)
     }
 
-    fn today(&self, _offset: Option<Duration>) -> Option<Datetime> {
-        let now = chrono::Local::now();
-        Datetime::from_ymd(
-            now.year(),
-            u8::try_from(now.month()).unwrap_or(1),
-            u8::try_from(now.day()).unwrap_or(1),
-        )
+    fn today(&self, offset: Option<Duration>) -> Option<Datetime> {
+        self.today_was_read.store(true, Ordering::Relaxed);
+        self.time.today(offset)
     }
 }
 
